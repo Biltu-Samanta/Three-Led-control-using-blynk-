@@ -1,0 +1,56 @@
+#define BLYNK_TEMPLATE_ID "Your_Template_ID"
+#define BLYNK_TEMPLATE_NAME "ESP8266 LED Controller"
+#define BLYNK_AUTH_TOKEN "Your_Auth_Token"
+
+#include <ESP8266WiFi.h>
+#include <BlynkSimpleEsp8266.h>
+
+// WiFi credentials
+char ssid[] = "Your_SSID";
+char pass[] = "Your_PASSWORD";
+
+// Blynk Authentication Token (from app)
+char auth[] = BLYNK_AUTH_TOKEN;
+
+// LED pins
+const int redPin = D1;   // GPIO5
+const int greenPin = D2; // GPIO4
+const int bluePin = D3;  // GPIO0
+
+void setup()
+{
+  Serial.begin(115200);
+
+  pinMode(redPin, OUTPUT);
+  pinMode(greenPin, OUTPUT);
+  pinMode(bluePin, OUTPUT);
+
+  digitalWrite(redPin, LOW);
+  digitalWrite(greenPin, LOW);
+  digitalWrite(bluePin, LOW);
+
+  // Connect to Blynk
+  Blynk.begin(auth, ssid, pass);
+  Serial.println("Connecting to Blynk...");
+}
+
+// Blynk virtual pins (V1, V2, V3 for buttons in the app)
+BLYNK_WRITE(V1) {
+  int state = param.asInt();  // 0 or 1
+  digitalWrite(redPin, state);
+}
+
+BLYNK_WRITE(V2) {
+  int state = param.asInt();
+  digitalWrite(greenPin, state);
+}
+
+BLYNK_WRITE(V3) {
+  int state = param.asInt();
+  digitalWrite(bluePin, state);
+}
+
+void loop()
+{
+  Blynk.run();
+}
